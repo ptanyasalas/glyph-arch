@@ -1,41 +1,19 @@
 /* ─────────────────────────────────────────────────────────────
-   glyph-arch · Nothing OS 5.0 / Lucent status bar
-   Type scale lives in fonts.css, imported first.
+   glyph-arch · Nothing OS 5.0 / Lucent floating dock
+   ─────────────────────────────────────────────────────────────
+   Waybar runs on GTK3, so this sheet uses literal font stacks
+   only.  fonts.css remains the four-slot source of truth for a
+   future GTK4 build / settings panel; the stacks below mirror it:
+
+     sans        Geist
+     serif       NType82 / Source Serif 4
+     mono-serif  NType82 Mono / Source Serif 4
+     mono        Lettera Mono LL / CommitMono Nerd Font
    ───────────────────────────────────────────────────────────── */
 
-@import "fonts.css";
-
-/* ── GTK3 fallback ─────────────────────────────────────────────
-   Waybar runs on GTK3, which does not resolve CSS custom
-   properties. These literal stacks keep the bar correct today;
-   the var() declarations further down win on a GTK4 build and
-   remain driven by fonts.css.
-   ───────────────────────────────────────────────────────────── */
 * {
     font-family: "Geist", sans-serif;
-}
-
-#clock {
-    font-family: "NType82 Regular", "NType82 Headline", "Source Serif 4", serif;
-}
-
-#network,
-#bluetooth,
-#pulseaudio,
-#cpu,
-#memory,
-#battery {
-    font-family: "Lettera Mono LL", "CommitMono Nerd Font", monospace;
-}
-
-tooltip label {
-    font-family: "Geist", sans-serif;
-}
-
-/* ── Base ──────────────────────────────────────────────────── */
-* {
-    font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
     border: none;
     box-shadow: none;
@@ -51,25 +29,45 @@ window#waybar.hidden {
     opacity: 0.2;
 }
 
-/* ── Workspaces · left ─────────────────────────────────────── */
-#workspaces {
+/* ── Lucent pills ──────────────────────────────────────────── */
+
+#dock-left,
+#dock-center,
+#dock-right {
     background-color: rgba(20, 20, 20, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    padding: 3px;
+    border-radius: 19px;
+    padding: 4px 6px;
     margin: 0;
 }
 
+#dock-left {
+    padding-left: 8px;
+}
+
+#dock-right {
+    padding-right: 8px;
+}
+
+/* ── Workspaces ────────────────────────────────────────────── */
+
+#workspaces {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0 2px 0 0;
+}
+
 #workspaces button {
-    font-family: var(--font-sans);
-    font-size: 12px;
+    font-family: "Geist", sans-serif;
+    font-size: 11px;
     font-weight: 500;
     color: #8e8e93;
     background-color: transparent;
     border: none;
     border-radius: 999px;
     box-shadow: none;
-    padding: 3px 10px;
+    padding: 3px 8px;
     margin: 0 1px;
     min-width: 18px;
     transition: background-color 160ms ease, color 160ms ease;
@@ -89,68 +87,116 @@ window#waybar.hidden {
     background-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Focused workspace: pure white pill, black label. */
+/* Focused workspace: the one pure-white pill in the dock. */
 #workspaces button.active,
-#workspaces button.focused {
+#workspaces button.focused,
+#workspaces button.active:hover,
+#workspaces button.focused:hover {
     color: #000000;
     background-color: #ffffff;
     font-weight: 600;
 }
 
-/* Urgent workspace: the exclusive Nothing Red. */
 #workspaces button.urgent {
     color: #ffffff;
     background-color: #d71921;
 }
 
-/* ── Clock · centre ────────────────────────────────────────── */
-/* Mono Serif gives the large digits a fixed advance width and
-   the serif contrast of Nothing OS 5.0 numeric widgets. */
-#clock {
-    font-family: var(--font-mono-serif);
-    font-size: 17px;
-    font-weight: 600;
+/* ── App shortcuts / pinned launchers ─────────────────────── */
+
+#custom-app-files,
+#custom-app-terminal,
+#custom-app-browser,
+#custom-pin-music,
+#custom-pin-settings,
+#custom-pin-terminal {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 15px;
+    font-weight: 400;
     color: #ffffff;
-    letter-spacing: 0.01em;
-    padding: 0 4px;
+    background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 7px;
+    margin: 0 1px;
+    min-width: 20px;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
-#custom-date {
-    font-family: var(--font-sans);
-    font-size: 9px;
+#custom-app-files:hover,
+#custom-app-terminal:hover,
+#custom-app-browser:hover,
+#custom-pin-music:hover,
+#custom-pin-settings:hover,
+#custom-pin-terminal:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ── Search trigger ────────────────────────────────────────── */
+
+#custom-search {
+    font-family: "Geist", "CommitMono Nerd Font", sans-serif;
+    font-size: 10px;
     font-weight: 600;
+    letter-spacing: 0.1em;
     color: #8e8e93;
-    letter-spacing: 0.18em;
-    padding: 1px 4px 0 4px;
+    background-color: #18181a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 4px 13px;
+    margin: 0 5px;
+    min-width: 92px;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
-/* ── Status pills · right ──────────────────────────────────── */
+#custom-search:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ── System status ─────────────────────────────────────────── */
+
+#tray,
 #network,
 #bluetooth,
 #pulseaudio,
-#cpu,
-#memory,
-#battery {
-    font-family: var(--font-mono);
+#battery,
+#privacy {
+    background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 3px 6px;
+    margin: 0;
+    min-height: 20px;
+}
+
+#network,
+#bluetooth,
+#pulseaudio,
+#battery,
+#custom-qs {
+    font-family: "CommitMono Nerd Font", monospace;
     font-size: 12px;
     font-weight: 500;
     color: #ffffff;
-    background-color: rgba(20, 20, 20, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    padding: 3px 12px;
-    margin: 0;
-    min-height: 20px;
-    transition: background-color 160ms ease, color 160ms ease;
 }
 
 #network:hover,
 #bluetooth:hover,
 #pulseaudio:hover,
-#cpu:hover,
-#memory:hover,
 #battery:hover {
     background-color: rgba(255, 255, 255, 0.14);
+}
+
+#clock {
+    font-family: "NType82 Mono", "Source Serif 4", serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    padding: 0 7px;
+    margin: 0 1px;
 }
 
 /* Inactive controls: the OS 5.0 #18181A surface, muted label. */
@@ -158,43 +204,38 @@ window#waybar.hidden {
 #bluetooth.disabled,
 #bluetooth.off,
 #pulseaudio.muted {
-    background-color: #18181a;
-    border-color: rgba(255, 255, 255, 0.06);
     color: #8e8e93;
+    background-color: #18181a;
 }
 
 /* Active binary state: white control, black content. */
 #bluetooth.connected,
 #battery.charging,
 #battery.plugged {
-    background-color: #ffffff;
-    border-color: transparent;
     color: #000000;
+    background-color: #ffffff;
 }
 
 #battery.warning {
     color: #ffffff;
 }
 
-/* Critical battery is the one status that turns red. */
 #battery.critical {
-    background-color: #18181a;
-    border-color: rgba(215, 25, 33, 0.55);
     color: #d71921;
+    background-color: #18181a;
+    border: 1px solid rgba(215, 25, 33, 0.55);
 }
 
 #battery.critical.charging {
+    color: #ffffff;
     background-color: #d71921;
     border-color: transparent;
-    color: #ffffff;
 }
 
-/* ── Privacy · Nothing OS 5.0 indicators ───────────────────── */
+/* ── Privacy indicators ────────────────────────────────────── */
+
 #privacy {
-    background: transparent;
-    border: none;
     padding: 0;
-    margin: 0;
 }
 
 #privacy-item {
@@ -202,9 +243,9 @@ window#waybar.hidden {
     border: 1px solid rgba(215, 25, 33, 0.55);
     border-radius: 999px;
     color: #d71921;
-    padding: 3px 8px;
-    margin-left: 6px;
-    min-width: 18px;
+    padding: 3px 7px;
+    margin-left: 4px;
+    min-width: 16px;
     transition: color 160ms ease, border-color 160ms ease;
 }
 
@@ -216,15 +257,54 @@ window#waybar.hidden {
     border-color: rgba(215, 25, 33, 0.55);
 }
 
+/* ── Quick settings ────────────────────────────────────────── */
+
+#custom-qs {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 14px;
+    color: #ffffff;
+    background-color: #18181a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 4px 8px;
+    margin-left: 4px;
+    min-width: 20px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+#custom-qs:hover {
+    color: #000000;
+    background-color: #ffffff;
+    border-color: transparent;
+}
+
+/* ── Tray ──────────────────────────────────────────────────── */
+
+#tray {
+    padding: 0 4px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: #d71921;
+    border-radius: 999px;
+}
+
 /* ── Tooltips · Lucent ─────────────────────────────────────── */
+
 tooltip {
-    background-color: rgba(20, 20, 20, 0.92);
+    background-color: rgba(20, 20, 20, 0.94);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 12px;
     color: #ffffff;
 }
 
 tooltip label {
-    font-family: var(--font-sans);
+    font-family: "Geist", sans-serif;
+    font-size: 11px;
     padding: 6px 10px;
 }

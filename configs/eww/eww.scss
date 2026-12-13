@@ -1,0 +1,400 @@
+/* ─────────────────────────────────────────────────────────────
+   glyph-arch · Nothing OS 5.0 / Lucent widgets
+   GTK3-safe CSS: no backdrop filters, no web-only layout rules.
+   ───────────────────────────────────────────────────────────── */
+
+$bg: rgba(20, 20, 20, 0.82);
+$surface: #18181a;
+$border: rgba(255, 255, 255, 0.12);
+$hairline: rgba(255, 255, 255, 0.06);
+$fg: #ffffff;
+$muted: #8e8e93;
+$dim: #3a3a3c;
+$accent: #d71921;
+
+* {
+    font-family: "Geist", sans-serif;
+    font-size: 13px;
+    color: $fg;
+}
+
+window {
+    background-color: transparent;
+}
+
+.card {
+    background-color: $bg;
+    border: 1px solid $border;
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.38);
+}
+
+/* ── Hero clock ─────────────────────────────────────────────── */
+
+.hero {
+    padding: 22px 26px 18px 26px;
+}
+
+.hero-clock {
+    font-family: "NType82 Mono", "Source Serif 4", serif;
+    font-size: 92px;
+    font-weight: 600;
+    letter-spacing: -3px;
+    color: $fg;
+}
+
+.hero-date {
+    font-family: "Geist", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: $muted;
+    margin-top: -6px;
+}
+
+.hero-rule {
+    background-color: $border;
+    margin: 12px 0 10px 0;
+}
+
+.hero-caption {
+    font-family: "Geist", sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: $muted;
+}
+
+/* ── Telemetry cards ────────────────────────────────────────── */
+
+.card-head {
+    margin-bottom: 4px;
+}
+
+.card-kicker {
+    font-family: "Geist", sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: $muted;
+}
+
+.card-state {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: $muted;
+}
+
+.telemetry-line {
+    margin-top: 2px;
+}
+
+.telemetry-value {
+    font-family: "NType82 Mono", "Source Serif 4", serif;
+    font-size: 54px;
+    font-weight: 600;
+    letter-spacing: -2px;
+    color: $fg;
+}
+
+.telemetry-unit {
+    font-family: "NType82 Mono", "Source Serif 4", serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: $muted;
+    margin: 15px 0 0 2px;
+}
+
+.dots {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: $fg;
+    margin: 8px 0 10px 0;
+}
+
+.card-foot {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    color: $muted;
+}
+
+/* ── Media ──────────────────────────────────────────────────── */
+
+.media {
+    padding: 16px 18px;
+}
+
+.media-head {
+    margin-bottom: 14px;
+}
+
+.art {
+    min-width: 64px;
+    min-height: 64px;
+    background-color: $surface;
+    border: 1px solid $hairline;
+    border-radius: 16px;
+    margin-right: 14px;
+}
+
+.art-icon {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 28px;
+    color: $fg;
+}
+
+.media-meta {
+    padding-top: 3px;
+}
+
+.media-title {
+    font-family: "Geist", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: $fg;
+}
+
+.media-artist {
+    font-family: "Geist", sans-serif;
+    font-size: 11px;
+    color: $muted;
+    margin-top: 2px;
+}
+
+.media-state {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: $muted;
+    margin-top: 5px;
+}
+
+.media-controls {
+    margin-top: 2px;
+}
+
+.media-button {
+    min-width: 34px;
+    min-height: 34px;
+    background-color: $surface;
+    border: 1px solid $hairline;
+    border-radius: 999px;
+    color: $fg;
+}
+
+.media-button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.media-glyph {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 15px;
+    color: $fg;
+}
+
+.media-play {
+    background-color: $fg;
+    border-color: transparent;
+}
+
+.media-play .media-glyph {
+    color: #000000;
+}
+
+/* ── Calendar ───────────────────────────────────────────────── */
+
+.calendar-card {
+    padding: 18px 20px 14px 20px;
+}
+
+.calendar-date {
+    font-family: "NType82 Mono", "Source Serif 4", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: $fg;
+    margin: 4px 0 12px 0;
+}
+
+.calendar {
+    background-color: transparent;
+    color: $fg;
+}
+
+.calendar:selected {
+    background-color: $accent;
+    color: $fg;
+    border-radius: 8px;
+}
+
+.calendar.header {
+    color: $muted;
+}
+
+.calendar.button {
+    color: $fg;
+}
+
+.calendar.highlight {
+    color: $accent;
+}
+
+/* ── Control centre ─────────────────────────────────────────── */
+
+.control-center {
+    padding: 22px;
+}
+
+.cc-head {
+    margin-bottom: 18px;
+}
+
+.cc-title {
+    font-family: "Geist", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.cc-subtitle {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    color: $muted;
+    margin-top: 3px;
+}
+
+.cc-close {
+    min-width: 34px;
+    min-height: 34px;
+    background-color: $surface;
+    border: 1px solid $hairline;
+    border-radius: 999px;
+}
+
+.cc-close:hover {
+    background-color: $accent;
+    border-color: transparent;
+}
+
+.cc-close-glyph {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 14px;
+    color: $fg;
+}
+
+.cc-section {
+    font-family: "Geist", sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: $muted;
+    margin: 14px 0 7px 2px;
+}
+
+.cc-slider-row {
+    margin-bottom: 2px;
+}
+
+.cc-slider {
+    min-width: 250px;
+    min-height: 24px;
+    margin-right: 12px;
+}
+
+scale trough {
+    background-color: $surface;
+    border-radius: 999px;
+    min-height: 8px;
+}
+
+scale highlight {
+    background-color: $fg;
+    border-radius: 999px;
+}
+
+scale slider {
+    background-color: $fg;
+    border-radius: 999px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: -4px 0;
+}
+
+.cc-value {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 10px;
+    color: $fg;
+    min-width: 38px;
+}
+
+.cc-toggles {
+    margin-top: 2px;
+}
+
+.toggle {
+    background-color: $surface;
+    border: 1px solid $hairline;
+    border-radius: 16px;
+    padding: 11px 14px;
+    margin-bottom: 7px;
+}
+
+.toggle:hover {
+    border-color: $border;
+}
+
+.toggle.on {
+    background-color: $fg;
+    border-color: transparent;
+}
+
+.toggle-name {
+    font-family: "Geist", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: $fg;
+}
+
+.toggle-state {
+    font-family: "CommitMono Nerd Font", monospace;
+    font-size: 9px;
+    color: $muted;
+}
+
+.toggle.on .toggle-name,
+.toggle.on .toggle-state {
+    color: #000000;
+}
+
+.cc-launchers {
+    margin-top: 4px;
+}
+
+.cc-launch {
+    background-color: $surface;
+    border: 1px solid $hairline;
+    border-radius: 16px;
+    padding: 12px 10px;
+    margin-right: 6px;
+}
+
+.cc-launch:last-child {
+    margin-right: 0;
+}
+
+.cc-launch:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.cc-launch-title {
+    font-family: "Geist", sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: $fg;
+}

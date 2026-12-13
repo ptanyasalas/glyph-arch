@@ -1,0 +1,240 @@
+;; ─────────────────────────────────────────────────────────────
+;; glyph-arch · Nothing OS 5.0 / Lucent desktop widgets
+;; ─────────────────────────────────────────────────────────────
+;; Desktop layer: hero clock, battery + memory telemetry, media,
+;; and calendar.  The control centre is a separate overlay window
+;; opened from Waybar or Super + I.
+;;
+;; Start everything with:
+;;   eww open-many hero battery ram media calendar
+;; ─────────────────────────────────────────────────────────────
+
+;; ── Live data ────────────────────────────────────────────────
+
+(defpoll clock :interval "1s" "date '+%H:%M'")
+(defpoll date-upper :interval "60s" "date '+%A · %d %B' | tr '[:lower:]' '[:upper:]'")
+(defpoll date-full :interval "60s" "date '+%A, %d %B %Y' | tr '[:lower:]' '[:upper:]'")
+
+(defpoll battery-percent :interval "15s" "$HOME/.config/eww/scripts/battery.sh percent")
+(defpoll battery-state :interval "15s" "$HOME/.config/eww/scripts/battery.sh status")
+(defpoll battery-dots :interval "15s" "$HOME/.config/eww/scripts/battery.sh dots")
+(defpoll battery-detail :interval "15s" "$HOME/.config/eww/scripts/battery.sh detail")
+
+(defpoll ram-percent :interval "10s" "$HOME/.config/eww/scripts/ram.sh percent")
+(defpoll ram-dots :interval "10s" "$HOME/.config/eww/scripts/ram.sh dots")
+(defpoll ram-detail :interval "10s" "$HOME/.config/eww/scripts/ram.sh detail")
+
+(defpoll media-title :interval "2s" "playerctl metadata --format '{{title}}' 2>/dev/null || echo 'Nothing playing'")
+(defpoll media-artist :interval "2s" "playerctl metadata --format '{{artist}}' 2>/dev/null || echo '—'")
+(defpoll media-status :interval "2s" "playerctl status 2>/dev/null || echo 'Stopped'")
+
+(defpoll volume :interval "1s" "pamixer --get-volume 2>/dev/null || echo 0")
+(defpoll brightness :interval "2s" "brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%' || echo 0")
+(defpoll wifi :interval "3s" "nmcli -t -f WIFI g 2>/dev/null || echo disabled")
+(defpoll bluetooth :interval "3s" "bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}' || echo no")
+(defpoll dnd :interval "2s" "makoctl mode 2>/dev/null | grep -q do-not-disturb && echo 'on' || echo 'off'")
+
+;; ── Shared widgets ───────────────────────────────────────────
+
+(defwidget card-head [label state]
+  (box :class "card-head" :orientation "h" :space-evenly false
+    (label :class "card-kicker" :text label)
+    (label :class "card-state" :text state)))
+
+(defwidget dot-grid [markup]
+  (label :class "dots" :markup markup))
+
+;; ── Hero clock ───────────────────────────────────────────────
+
+(defwidget hero-clock []
+  (box :class "card hero" :orientation "v" :space-evenly false
+    (label :class "hero-clock" :text clock)
+    (label :class "hero-date" :text date-upper)
+    (box :class "hero-rule" :height 1)
+    (label :class "hero-caption" :text "LUCENT · NOTHING OS 5.0")))
+
+(defwindow hero
+  :monitor 0
+  :geometry (geometry
+    :x "48px"
+    :y "48px"
+    :width "560px"
+    :height "220px"
+    :anchor "top left")
+  :stacking "bg"
+  :focusable "none"
+  :namespace "eww-desktop"
+  (hero-clock))
+
+;; ── Battery + memory telemetry ───────────────────────────────
+
+(defwidget battery-card []
+  (box :class "card telemetry" :orientation "v" :space-evenly false
+    (card-head :label "BATTERY" :state battery-state)
+    (box :class "telemetry-line" :orientation "h" :space-evenly false
+      (label :class "telemetry-value" :text battery-percent)
+      (label :class "telemetry-unit" :text "%"))
+    (dot-grid :markup battery-dots)
+    (label :class "card-foot" :text battery-detail)))
+
+(defwindow battery
+  :monitor 0
+  :geometry (geometry
+    :x "48px"
+    :y "48px"
+    :width "280px"
+    :height "190px"
+    :anchor "top right")
+  :stacking "bg"
+  :focusable "none"
+  :namespace "eww-desktop"
+  (battery-card))
+
+(defwidget ram-card []
+  (box :class "card telemetry" :orientation "v" :space-evenly false
+    (card-head :label "MEMORY" :state "LIVE")
+    (box :class "telemetry-line" :orientation "h" :space-evenly false
+      (label :class "telemetry-value" :text ram-percent)
+      (label :class "telemetry-unit" :text "%"))
+    (dot-grid :markup ram-dots)
+    (label :class "card-foot" :text ram-detail)))
+
+(defwindow ram
+  :monitor 0
+  :geometry (geometry
+    :x "48px"
+    :y "258px"
+    :width "280px"
+    :height "190px"
+    :anchor "top right")
+  :stacking "bg"
+  :focusable "none"
+  :namespace "eww-desktop"
+  (ram-card))
+
+;; ── Media ────────────────────────────────────────────────────
+
+(defwidget media-card []
+  (box :class "card media" :orientation "v" :space-evenly false
+    (box :class "media-head" :orientation "h" :space-evenly false
+      (box :class "art" :orientation "v" :valign "center" :halign "center"
+        (label :class "art-icon" :text "󰝚"))
+      (box :class "media-meta" :orientation "v" :space-evenly false
+        (label :class "media-title" :text media-title :truncate true :limit-width 28)
+        (label :class "media-artist" :text media-artist :truncate true :limit-width 32)
+        (label :class "media-state" :text media-status)))
+    (box :class "media-controls" :orientation "h" :space-evenly true
+      (button :class "media-button" :onclick "playerctl previous"
+        (label :class "media-glyph" :text "󰒮"))
+      (button :class "media-button media-play" :onclick "playerctl play-pause"
+        (label :class "media-glyph" :text { media-status == "Playing" ? "󰏤" : "󰐊" }))
+      (button :class "media-button" :onclick "playerctl next"
+        (label :class "media-glyph" :text "󰒭")))))
+
+(defwindow media
+  :monitor 0
+  :geometry (geometry
+    :x "48px"
+    :y "118px"
+    :width "380px"
+    :height "184px"
+    :anchor "bottom left")
+  :stacking "bg"
+  :focusable "ondemand"
+  :namespace "eww-desktop"
+  (media-card))
+
+;; ── Calendar ─────────────────────────────────────────────────
+
+(defwidget calendar-card []
+  (box :class "card calendar-card" :orientation "v" :space-evenly false
+    (label :class "card-kicker" :text "CALENDAR")
+    (label :class "calendar-date" :text date-full)
+    (calendar :class "calendar"
+      :show-heading false
+      :show-day-names true
+      :show-week-numbers false)))
+
+(defwindow calendar
+  :monitor 0
+  :geometry (geometry
+    :x "48px"
+    :y "118px"
+    :width "300px"
+    :height "318px"
+    :anchor "bottom right")
+  :stacking "bg"
+  :focusable "none"
+  :namespace "eww-desktop"
+  (calendar-card))
+
+;; ── Control centre ───────────────────────────────────────────
+
+(defwidget control-center []
+  (box :class "card control-center" :orientation "v" :space-evenly false
+    (box :class "cc-head" :orientation "h" :space-evenly false
+      (box :orientation "v" :space-evenly false
+        (label :class "cc-title" :text "CONTROL CENTRE")
+        (label :class "cc-subtitle" :text "LUCENT · SYSTEM"))
+      (button :class "cc-close" :onclick "eww close control-center"
+        (label :class "cc-close-glyph" :text "󰅖")))
+
+    (label :class "cc-section" :text "VOLUME")
+    (box :class "cc-slider-row" :orientation "h" :space-evenly false
+      (scale :class "cc-slider"
+        :value volume
+        :min 0
+        :max 100
+        :round-digits 0
+        :onchange "pamixer --set-volume {}; eww poll volume")
+      (label :class "cc-value" :text "${volume}%"))
+
+    (label :class "cc-section" :text "BRIGHTNESS")
+    (box :class "cc-slider-row" :orientation "h" :space-evenly false
+      (scale :class "cc-slider"
+        :value brightness
+        :min 0
+        :max 100
+        :round-digits 0
+        :onchange "brightnessctl set {}%; eww poll brightness")
+      (label :class "cc-value" :text "${brightness}%"))
+
+    (label :class "cc-section" :text "CONNECTIVITY")
+    (box :class "cc-toggles" :orientation "v" :space-evenly false
+      (button :class { wifi == "enabled" ? "toggle on" : "toggle" }
+        :onclick "nmcli radio wifi toggle; eww poll wifi"
+        (box :orientation "h" :space-evenly false
+          (label :class "toggle-name" :text "WI-FI")
+          (label :class "toggle-state" :text wifi)))
+      (button :class { bluetooth == "yes" ? "toggle on" : "toggle" }
+        :onclick "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on; eww poll bluetooth"
+        (box :orientation "h" :space-evenly false
+          (label :class "toggle-name" :text "BLUETOOTH")
+          (label :class "toggle-state" :text bluetooth)))
+      (button :class { dnd == "on" ? "toggle on" : "toggle" }
+        :onclick "makoctl mode -t do-not-disturb; eww poll dnd"
+        (box :orientation "h" :space-evenly false
+          (label :class "toggle-name" :text "DO NOT DISTURB")
+          (label :class "toggle-state" :text dnd)))
+
+    (label :class "cc-section" :text "QUICK LAUNCH")
+    (box :class "cc-launchers" :orientation "h" :space-evenly true
+      (button :class "cc-launch" :onclick "foot -e nmtui"
+        (label :class "cc-launch-title" :text "NETWORK"))
+      (button :class "cc-launch" :onclick "blueman-manager"
+        (label :class "cc-launch-title" :text "BLUETOOTH"))
+      (button :class "cc-launch" :onclick "pavucontrol"
+        (label :class "cc-launch-title" :text "SOUND"))))))
+
+(defwindow control-center
+  :monitor 0
+  :geometry (geometry
+    :x "24px"
+    :y "24px"
+    :width "400px"
+    :height "660px"
+    :anchor "top right")
+  :stacking "overlay"
+  :focusable "ondemand"
+  :namespace "eww-control-center"
+  (control-center))

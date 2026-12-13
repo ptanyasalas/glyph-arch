@@ -1,33 +1,59 @@
-// glyph-arch · Nothing OS 5.0 status bar
-// Workspaces left · clock centre · refined status pills right.
+// glyph-arch · Nothing OS 5.0 / Lucent floating dock
+// Three glass pills: workspaces + apps · search + pins · system + clock.
 {
     "layer": "top",
-    "position": "top",
-    "height": 34,
+    "position": "bottom",
+    "height": 38,
     "spacing": 8,
-    "margin-top": 8,
+    "margin-bottom": 12,
     "margin-left": 14,
     "margin-right": 14,
+    "fixed-center": true,
+    "exclusive": false,
 
-    "modules-left": [
-        "hyprland/workspaces"
-    ],
-    "modules-center": [
-        "clock",
-        "custom/date"
-    ],
-    "modules-right": [
-        "network",
-        "bluetooth",
-        "pulseaudio",
-        "cpu",
-        "memory",
-        "battery",
-        "privacy"
-    ],
+    "modules-left": ["group/dock-left"],
+    "modules-center": ["group/dock-center"],
+    "modules-right": ["group/dock-right"],
 
-    // Minimal numeric capsules. The focused workspace becomes the
-    // white pill; urgent workspaces use Nothing Red.
+    // ── Left pill ────────────────────────────────────────────
+    "group/dock-left": {
+        "orientation": "horizontal",
+        "modules": [
+            "hyprland/workspaces",
+            "custom/app-files",
+            "custom/app-terminal",
+            "custom/app-browser"
+        ]
+    },
+
+    // ── Centre pill ──────────────────────────────────────────
+    "group/dock-center": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/search",
+            "custom/pin-music",
+            "custom/pin-settings",
+            "custom/pin-terminal"
+        ]
+    },
+
+    // ── Right pill ───────────────────────────────────────────
+    "group/dock-right": {
+        "orientation": "horizontal",
+        "modules": [
+            "tray",
+            "network",
+            "bluetooth",
+            "pulseaudio",
+            "battery",
+            "privacy",
+            "clock",
+            "custom/qs"
+        ]
+    },
+
+    // Five persistent numeric capsules.  The focused one becomes the
+    // white Nothing OS pill; urgent workspaces use Nothing Red.
     "hyprland/workspaces": {
         "all-outputs": false,
         "format": "{name}",
@@ -37,40 +63,60 @@
         }
     },
 
-    // HH:MM in the mono-serif slot. Large NType82 Mono digits keep
-    // a fixed advance width, like the Nothing OS lock screen clock.
-    "clock": {
-        "format": "{:%H:%M}",
-        "tooltip-format": "<span size='small'>{calendar}</span>",
-        "calendar": {
-            "mode": "month",
-            "mode-months": [
-                "GEN", "FEB", "MAR", "ABR", "MAI", "JUN",
-                "JUL", "AGO", "SET", "OCT", "NOV", "DES"
-            ],
-            "mode-years": true,
-            "format": {
-                "months": "<span color='#8E8E93'><b>{}</b></span>",
-                "days": "<span color='#FFFFFF'>{}</span>",
-                "today": "<span color='#FFFFFF'><b>{}</b></span>",
-                "weekdays": "<span color='#8E8E93'>{}</span>"
-            }
-        }
+    // ── Left app shortcuts ───────────────────────────────────
+    "custom/app-files": {
+        "format": "󰉋",
+        "tooltip": false,
+        "on-click": "thunar"
     },
 
-    // Uppercased through the shell so the spaced small-caps date is
-    // guaranteed regardless of the GTK font transforms available.
-    "custom/date": {
-        "exec": "date '+%a %d %b' | tr -d '.' | tr '[:lower:]' '[:upper:]' | tr -s ' '",
-        "interval": 30,
-        "format": "{}",
-        "tooltip": false
+    "custom/app-terminal": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "foot"
+    },
+
+    "custom/app-browser": {
+        "format": "󰈹",
+        "tooltip": false,
+        "on-click": "firefox"
+    },
+
+    // ── Centre search + pinned launchers ─────────────────────
+    "custom/search": {
+        "format": "󰍉  Search",
+        "tooltip": false,
+        "on-click": "rofi -show drun -theme \"$HOME/.config/rofi/lucent.rasi\""
+    },
+
+    "custom/pin-music": {
+        "format": "󰝚",
+        "tooltip": false,
+        "on-click": "sh -c 'command -v spotify >/dev/null 2>&1 && exec spotify || exec firefox --new-tab https://music.youtube.com'"
+    },
+
+    "custom/pin-settings": {
+        "format": "󰒓",
+        "tooltip": false,
+        "on-click": "eww open --toggle control-center"
+    },
+
+    "custom/pin-terminal": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "foot"
+    },
+
+    // ── Right system status ──────────────────────────────────
+    "tray": {
+        "icon-size": 14,
+        "spacing": 5
     },
 
     "network": {
         "interval": 2,
-        "format-wifi": "󰖩  {signalStrength}%",
-        "format-ethernet": "󰊗  {ifname}",
+        "format-wifi": "  {signalStrength}%",
+        "format-ethernet": "󰈀  {ifname}",
         "format-linked": "󰈀  {ifname}",
         "format-disconnected": "󰖪  off",
         "tooltip-format-wifi": "{essid}\n{signalStrength}% · {ipaddr}",
@@ -99,18 +145,6 @@
         "tooltip-format": "{desc}"
     },
 
-    "cpu": {
-        "interval": 2,
-        "format": "󰻠  {usage}%",
-        "tooltip": false
-    },
-
-    "memory": {
-        "interval": 4,
-        "format": "󰘚  {percentage}%",
-        "tooltip": false
-    },
-
     "battery": {
         "interval": 30,
         "states": {
@@ -119,17 +153,14 @@
         },
         "format": "󰁹  {capacity}%",
         "format-charging": "󰂄  {capacity}%",
-        "format-plugged": "󰚥  {capacity}%",
         "format-full": "󰁹  {capacity}%",
         "tooltip-format": "{timeTo}\n{capacity}% · {power:.1f} W"
     },
 
-    // Nothing OS privacy indicators: only appear while the mic or
-    // screen is being captured, tinted in Nothing Red.
     "privacy": {
         "icon-spacing": 6,
-        "icon-size": 14,
-        "transition-duration": 180,
+        "icon-size": 13,
+        "transition-duration": 160,
         "modules": [
             {
                 "type": "audio-in",
@@ -140,5 +171,31 @@
                 "tooltip": true
             }
         ]
+    },
+
+    // HH:MM in the NType82 Mono slot, right-aligned in the system
+    // pill, matching the Nothing OS status bar clock.
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "<span size='small'>{calendar}</span>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "iso8601": true,
+            "format": {
+                "months": "<span color='#8E8E93'><b>{}</b></span>",
+                "days": "<span color='#FFFFFF'>{}</span>",
+                "today": "<span color='#FFFFFF'><b>{}</b></span>",
+                "weekdays": "<span color='#8E8E93'>{}</span>"
+            }
+        }
+    },
+
+    // Opens the full eww control centre.  The same command is bound
+    // to Super + I in Hyprland.
+    "custom/qs": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "eww open --toggle control-center"
     }
 }

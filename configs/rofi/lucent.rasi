@@ -1,0 +1,110 @@
+/* ─────────────────────────────────────────────────────────────
+   glyph-arch · Nothing OS 5.0 / Lucent launcher
+   Centered pill search, quiet list, Nothing Red selection.
+   ───────────────────────────────────────────────────────────── */
+
+* {
+    bg: #080808;
+    surface: rgba(20, 20, 20, 0.82);
+    panel: #18181a;
+    border: rgba(255, 255, 255, 0.12);
+    hairline: rgba(255, 255, 255, 0.06);
+    fg: #ffffff;
+    muted: #8e8e93;
+    accent: #d71921;
+    font: "Geist 11";
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 560px;
+    padding: 12px;
+    border: 1px;
+    border-color: @border;
+    border-radius: 22px;
+    background-color: @surface;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    padding: 12px 18px;
+    spacing: 10px;
+    border: 1px;
+    border-color: @hairline;
+    border-radius: 999px;
+    background-color: @panel;
+}
+
+prompt {
+    padding: 0 0 0 2px;
+    text-color: @muted;
+}
+
+textbox-prompt-colon {
+    enabled: false;
+}
+
+entry {
+    placeholder: "Search applications";
+    placeholder-color: @muted;
+    text-color: @fg;
+    cursor-color: @accent;
+    cursor-width: 2px;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    spacing: 4px;
+    padding: 2px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 10px 14px;
+    spacing: 12px;
+    border: 1px;
+    border-color: transparent;
+    border-radius: 14px;
+    background-color: transparent;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @fg;
+    border-color: @accent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+}
+
+element-icon {
+    size: 22px;
+    vertical-align: 0.5;
+}
+
+scrollbar {
+    width: 4px;
+    border: 0;
+    background-color: transparent;
+}
+
+handle {
+    width: 4px;
+    border-radius: 999px;
+    background-color: @muted;
+}

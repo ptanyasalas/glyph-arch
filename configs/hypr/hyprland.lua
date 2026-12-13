@@ -1,4 +1,3 @@
-
 -- glyph-arch · Hyprland (Lua) · Nothing OS 5.0 / Lucent
 -- Reference: https://wiki.hypr.land/configuring/
 
@@ -15,11 +14,20 @@
 ------------------
 
 -- See https://wiki.hypr.land/configuring/core/monitors/
+--
+-- The Lucent layout is tuned for a 1920x1080 panel at 1x, which is also
+-- what VirtualBox's VMSVGA/VBoxSVGA output reports.  Keeping scale at 1
+-- avoids the fractional-scale shimmer on the 18 px rounding and keeps the
+-- 38 px dock pixel-crisp.
+--
+-- HiDPI examples:
+--   hl.monitor({ output = "eDP-1", mode = "2880x1800@120", position = "0x0", scale = 2 })
+--   hl.monitor({ output = "DP-1",  mode = "3840x2160@60",  position = "0x0", scale = 1.5 })
 hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = "auto",
+    scale    = 1,
 })
 
 
@@ -30,7 +38,8 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "foot"
 local fileManager = "thunar"
-local menu        = "rofi -show drun"
+local launcher    = "rofi -show drun -theme \"$HOME/.config/rofi/lucent.rasi\""
+local controlCtr  = "eww open --toggle control-center"
 
 
 -------------------
@@ -39,20 +48,28 @@ local menu        = "rofi -show drun"
 
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
--- hl.on("hyprland.start", function () 
---   hl.exec_cmd(terminal)
---   hl.exec_cmd("nm-applet")
---   hl.exec_cmd("waybar & hyprpaper & firefox")
--- end)
-
+-- Plugins first: `hyprpm reload` makes hyprbars available and triggers a
+-- config re-evaluation, at which point the plugin block at the bottom of
+-- this file registers the Lucent titlebar buttons.
 hl.on("hyprland.start", function ()
-	hl.exec.cmd("waybar")
-	hl.exec.cmd("mako")
-	hl.exec.cmd("swaybg -c '#0a0a0a'")
+    hl.exec.cmd("hyprpm reload -n")
+
+    -- Wallpaper: the generated fluted-glass PNG when the deploy script has
+    -- linked it, otherwise a flat Lucent canvas so the session still starts.
+    hl.exec.cmd("sh -c 'wp=\"$HOME/.config/glyph-arch/wallpapers/lucent-fluted-dark.png\"; if [ -f \"$wp\" ]; then exec swaybg -i \"$wp\" -m fill; else exec swaybg -c \"#0a0a0a\"; fi'")
+
+    hl.exec.cmd("waybar")
+    hl.exec.cmd("mako")
+    hl.exec.cmd("nm-applet --indicator")
+    hl.exec.cmd("blueman-applet")
+    hl.exec.cmd("sh -c 'systemctl --user start hyprpolkitagent 2>/dev/null || true'")
+
+    -- Eww owns the desktop widgets.  Starting the daemon explicitly and
+    -- waiting briefly keeps the first `open-many` from racing startup.
+    hl.exec.cmd("eww daemon")
+    hl.exec.cmd("sh -c 'sleep 0.5; eww open-many hero battery ram media calendar'")
 end)
+
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -60,8 +77,20 @@ end)
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
+-- Cursors
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Adwaita")
+
+-- Toolkit backends and a matching dark GTK surface for Thunar / dialogs.
+hl.env("GTK_THEME", "Adwaita:dark")
+hl.env("GDK_BACKEND", "wayland,x11")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("SDL_VIDEODRIVER", "wayland")
+hl.env("CLUTTER_BACKEND", "wayland")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 
 -----------------------
@@ -95,10 +124,10 @@ hl.config({
 
         border_size = 1,
 
-        -- Nothing OS 5.0 hairlines: white at 22% when active,
+        -- Nothing OS 5.0 hairlines: white at 12% when active,
         -- almost invisible at 6% when inactive.
         col = {
-            active_border   = { colors = { "rgba(255,255,255,0.22)" }, angle = 45 },
+            active_border   = { colors = { "rgba(255,255,255,0.12)" }, angle = 45 },
             inactive_border = "rgba(255,255,255,0.06)",
         },
 
@@ -210,6 +239,7 @@ hl.config({
     },
 })
 
+
 ----------------
 ----  MISC  ----
 ----------------
@@ -218,6 +248,8 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,     -- No stock anime wallpapers; swaybg owns the backdrop
         disable_hyprland_logo   = true,  -- Clean #0A0A0A start-up canvas
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms  = true,
     },
 })
 
@@ -275,17 +307,22 @@ hl.device({
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
--- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
+-- Lucent system keys.
+hl.bind(mainMod .. " + SPACE",  hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + I",      hl.dsp.exec_cmd(controlCtr))
+hl.bind(mainMod .. " + Q",      hl.dsp.window.close())
+hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"))
+
+-- Shutdown / session.
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+
+-- Layout helpers.
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -293,17 +330,17 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+-- Switch workspaces with mainMod + [1-5]
+-- Move active window to a workspace with mainMod + SHIFT + [1-5]
+for i = 1, 5 do
+    hl.bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
+-- Scratchpad, plus the special workspace hyprbars' minimize button uses.
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.workspace.toggle_special("minimized"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -314,10 +351,10 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pamixer -i 5 --allow-boost"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pamixer -d 5"),              { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("pamixer -t"),               { locked = true, repeating = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("pamixer --default-source -t"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
 
@@ -360,14 +397,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
@@ -377,11 +406,12 @@ hl.window_rule({
     float = true,
 })
 
+
 --------------------------------
 ---- LUCENT LAYER MATERIALS ----
 --------------------------------
 
--- Frost the bar and notification surfaces so the translucent
+-- Frost the dock, notification surfaces and eww cards so the translucent
 -- Lucent fills read as material rather than flat black.
 hl.layer_rule({
     name         = "lucent-waybar",
@@ -396,3 +426,96 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
 })
+
+hl.layer_rule({
+    name         = "lucent-rofi",
+    match        = { namespace = "rofi" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name         = "lucent-eww-desktop",
+    match        = { namespace = "eww-desktop" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name         = "lucent-eww-control-center",
+    match        = { namespace = "eww-control-center" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
+
+
+--------------------------------
+---- HYPRBARS · LUCENT BARS ----
+--------------------------------
+
+-- The plugin is loaded by `hyprpm reload` from the autostart block.  These
+-- two blocks are therefore best-effort: the first evaluation happens before
+-- the plugin exists, and the config reload that follows `hyprpm reload`
+-- registers the options and buttons.
+--
+-- Button order is right-to-left, so close is added first.
+pcall(function ()
+    hl.config({
+        plugin = {
+            hyprbars = {
+                enabled                   = true,
+                bar_height                = 26,
+                bar_color                 = "rgba(141414cc)",
+                bar_blur                  = true,
+                bar_text_size             = 11,
+                bar_text_font             = "Geist",
+                bar_text_weight           = 600,
+                bar_text_align            = "left",
+                bar_buttons_alignment     = "right",
+                bar_part_of_window        = true,
+                bar_precedence_over_border = true,
+                bar_padding               = 8,
+                bar_button_padding        = 6,
+                icon_on_hover             = false,
+                buttons_on_hover          = false,
+                inactive_button_color     = "rgba(3a3a3ccc)",
+                on_double_click           = "",
+                col = {
+                    text = "rgba(ffffffee)",
+                },
+            },
+        },
+    })
+end)
+
+pcall(function ()
+    local hyprbars = hl.plugin and hl.plugin.hyprbars
+    if not hyprbars or type(hyprbars.add_button) ~= "function" then
+        return
+    end
+
+    -- Circular controls: Nothing Red close, white maximize, graphite minimise.
+    hyprbars.add_button({
+        bg_color = "rgba(d71921ff)",
+        fg_color = "rgba(ffffffff)",
+        size     = 14,
+        icon     = "×",
+        action   = "$HOME/.config/hypr/hyprbars-actions.sh close",
+    })
+
+    hyprbars.add_button({
+        bg_color = "rgba(ffffffff)",
+        fg_color = "rgba(000000ff)",
+        size     = 14,
+        icon     = "+",
+        action   = "$HOME/.config/hypr/hyprbars-actions.sh maximize",
+    })
+
+    hyprbars.add_button({
+        bg_color = "rgba(3a3a3ccc)",
+        fg_color = "rgba(ffffffff)",
+        size     = 14,
+        icon     = "–",
+        action   = "$HOME/.config/hypr/hyprbars-actions.sh minimize",
+    })
+end)

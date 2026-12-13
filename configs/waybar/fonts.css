@@ -4,6 +4,10 @@
    Single source of truth for the four type slots. A future
    settings panel can override each slot independently.
 
+   NOTE: this file is documentation, not part of Waybar's live
+   stylesheet.  GTK3 rejects custom properties, so style.css does
+   not @import it and spells each slot out as a literal stack.
+
    Bundled / OFL (assets/fonts/): Geist, Source Serif 4,
    CommitMono Nerd Font. Official Nothing faces (NType82,
    Lettera Mono LL) are fallbacks and must be installed by the

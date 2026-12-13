@@ -1,0 +1,33 @@
+# ─────────────────────────────────────────────────────────────
+# glyph-arch · Nothing OS 5.0 / Lucent notifications
+# Floating dark pills; Nothing Red only for critical urgency.
+# ─────────────────────────────────────────────────────────────
+
+font=Geist 10
+width=380
+height=180
+margin=14
+padding=16
+anchor=top-center
+layer=overlay
+max-visible=4
+default-timeout=7000
+group-by=app-name
+
+background-color=#141414E6
+text-color=#FFFFFF
+border-size=1
+border-color=#FFFFFF1F
+border-radius=18
+
+icon-border-radius=12
+
+# Critical notifications are the only ones allowed to shout.
+[urgency=critical]
+border-color=#D71921
+border-size=2
+default-timeout=0
+
+# Mako's DND mode is toggled from the eww control centre.
+[mode=do-not-disturb]
+invisible=1
