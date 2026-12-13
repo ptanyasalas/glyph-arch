@@ -1,331 +1,230 @@
+/* ─────────────────────────────────────────────────────────────
+   glyph-arch · Nothing OS 5.0 / Lucent status bar
+   Type scale lives in fonts.css, imported first.
+   ───────────────────────────────────────────────────────────── */
+
+@import "fonts.css";
+
+/* ── GTK3 fallback ─────────────────────────────────────────────
+   Waybar runs on GTK3, which does not resolve CSS custom
+   properties. These literal stacks keep the bar correct today;
+   the var() declarations further down win on a GTK4 build and
+   remain driven by fonts.css.
+   ───────────────────────────────────────────────────────────── */
 * {
-    /* `otf-font-awesome` is required to be installed for icons */
-    font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Geist", sans-serif;
+}
+
+#clock {
+    font-family: "NType82 Regular", "NType82 Headline", "Source Serif 4", serif;
+}
+
+#network,
+#bluetooth,
+#pulseaudio,
+#cpu,
+#memory,
+#battery {
+    font-family: "Lettera Mono LL", "CommitMono Nerd Font", monospace;
+}
+
+tooltip label {
+    font-family: "Geist", sans-serif;
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+* {
+    font-family: var(--font-sans);
     font-size: 13px;
+    font-weight: 400;
+    border: none;
+    box-shadow: none;
 }
 
 window#waybar {
-    background-color: rgba(43, 48, 59, 0.5);
-    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
+    background: transparent;
+    border: none;
     color: #ffffff;
-    transition-property: background-color;
-    transition-duration: .5s;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
-/*
-window#waybar.empty {
-    background-color: transparent;
-}
-window#waybar.solo {
-    background-color: #FFFFFF;
-}
-*/
-
-window#waybar.termite {
-    background-color: #3F3F3F;
-}
-
-window#waybar.chromium {
-    background-color: #000000;
-    border: none;
-}
-
-button {
-    /* Use box-shadow instead of border so the text isn't offset */
-    box-shadow: inset 0 -3px transparent;
-    /* Avoid rounded borders under each button name */
-    border: none;
-    border-radius: 0;
-}
-
-/* https://github.com/Alexays/Waybar/wiki/FAQ#the-workspace-buttons-have-a-strange-hover-effect */
-button:hover {
-    background: inherit;
-    box-shadow: inset 0 -3px #ffffff;
-}
-
-/* you can set a style on hover for any module like this */
-#pulseaudio:hover {
-    background-color: #a37800;
+/* ── Workspaces · left ─────────────────────────────────────── */
+#workspaces {
+    background-color: rgba(20, 20, 20, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 3px;
+    margin: 0;
 }
 
 #workspaces button {
-    padding: 0 5px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: #8e8e93;
     background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+    padding: 3px 10px;
+    margin: 0 1px;
+    min-width: 18px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+#workspaces button.empty {
+    color: #8e8e93;
+}
+
+#workspaces button.visible {
     color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 #workspaces button:hover {
-    background: rgba(0, 0, 0, 0.2);
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
-#workspaces button.focused, #workspaces button.active {
-    background-color: #64727D;
-    box-shadow: inset 0 -3px #ffffff;
+/* Focused workspace: pure white pill, black label. */
+#workspaces button.active,
+#workspaces button.focused {
+    color: #000000;
+    background-color: #ffffff;
+    font-weight: 600;
 }
 
+/* Urgent workspace: the exclusive Nothing Red. */
 #workspaces button.urgent {
-    background-color: #eb4d4b;
+    color: #ffffff;
+    background-color: #d71921;
 }
 
-#mode {
-    background-color: #64727D;
-    box-shadow: inset 0 -3px #ffffff;
+/* ── Clock · centre ────────────────────────────────────────── */
+/* Mono Serif gives the large digits a fixed advance width and
+   the serif contrast of Nothing OS 5.0 numeric widgets. */
+#clock {
+    font-family: var(--font-mono-serif);
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    padding: 0 4px;
 }
 
-#clock,
-#battery,
+#custom-date {
+    font-family: var(--font-sans);
+    font-size: 9px;
+    font-weight: 600;
+    color: #8e8e93;
+    letter-spacing: 0.18em;
+    padding: 1px 4px 0 4px;
+}
+
+/* ── Status pills · right ──────────────────────────────────── */
+#network,
+#bluetooth,
+#pulseaudio,
 #cpu,
 #memory,
-#disk,
-#temperature,
-#backlight,
-#network,
-#pulseaudio,
-#wireplumber,
-#custom-media,
-#tray,
-#mode,
-#idle_inhibitor,
-#scratchpad,
-#power-profiles-daemon,
-#mpd {
-    padding: 0 10px;
-    color: #ffffff;
-}
-
-#window,
-#workspaces {
-    margin: 0 4px;
-}
-
-/* If workspaces is the leftmost module, omit left margin */
-.modules-left > widget:first-child > #workspaces {
-    margin-left: 0;
-}
-
-/* If workspaces is the rightmost module, omit right margin */
-.modules-right > widget:last-child > #workspaces {
-    margin-right: 0;
-}
-
-#clock {
-    background-color: #64727D;
-}
-
 #battery {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-#battery.charging, #battery.plugged {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
     color: #ffffff;
-    background-color: #26A65B;
+    background-color: rgba(20, 20, 20, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin: 0;
+    min-height: 20px;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
-@keyframes blink {
-    to {
-        background-color: #ffffff;
-        color: #000000;
-    }
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#cpu:hover,
+#memory:hover,
+#battery:hover {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Using steps() instead of linear as a timing function to limit cpu usage */
-#battery.critical:not(.charging) {
-    background-color: #f53c3c;
-    color: #ffffff;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: steps(12);
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
-#power-profiles-daemon {
-    padding-right: 15px;
-}
-
-#power-profiles-daemon.performance {
-    background-color: #f53c3c;
-    color: #ffffff;
-}
-
-#power-profiles-daemon.balanced {
-    background-color: #2980b9;
-    color: #ffffff;
-}
-
-#power-profiles-daemon.power-saver {
-    background-color: #2ecc71;
-    color: #000000;
-}
-
-label:focus {
-    background-color: #000000;
-}
-
-#cpu {
-    background-color: #2ecc71;
-    color: #000000;
-}
-
-#memory {
-    background-color: #9b59b6;
-}
-
-#disk {
-    background-color: #964B00;
-}
-
-#backlight {
-    background-color: #90b1b1;
-}
-
-#network {
-    background-color: #2980b9;
-}
-
-#network.disconnected {
-    background-color: #f53c3c;
-}
-
-#pulseaudio {
-    background-color: #f1c40f;
-    color: #000000;
-}
-
+/* Inactive controls: the OS 5.0 #18181A surface, muted label. */
+#network.disconnected,
+#bluetooth.disabled,
+#bluetooth.off,
 #pulseaudio.muted {
-    background-color: #90b1b1;
-    color: #2a5c45;
+    background-color: #18181a;
+    border-color: rgba(255, 255, 255, 0.06);
+    color: #8e8e93;
 }
 
-#wireplumber {
-    background-color: #fff0f5;
+/* Active binary state: white control, black content. */
+#bluetooth.connected,
+#battery.charging,
+#battery.plugged {
+    background-color: #ffffff;
+    border-color: transparent;
     color: #000000;
 }
 
-#wireplumber.muted {
-    background-color: #f53c3c;
+#battery.warning {
+    color: #ffffff;
 }
 
-#custom-media {
-    background-color: #66cc99;
-    color: #2a5c45;
-    min-width: 100px;
+/* Critical battery is the one status that turns red. */
+#battery.critical {
+    background-color: #18181a;
+    border-color: rgba(215, 25, 33, 0.55);
+    color: #d71921;
 }
 
-#custom-media.custom-spotify {
-    background-color: #66cc99;
+#battery.critical.charging {
+    background-color: #d71921;
+    border-color: transparent;
+    color: #ffffff;
 }
 
-#custom-media.custom-vlc {
-    background-color: #ffa000;
-}
-
-#temperature {
-    background-color: #f0932b;
-}
-
-#temperature.critical {
-    background-color: #eb4d4b;
-}
-
-#tray {
-    background-color: #2980b9;
-}
-
-#tray > .passive {
-    -gtk-icon-effect: dim;
-}
-
-#tray > .needs-attention {
-    -gtk-icon-effect: highlight;
-    background-color: #eb4d4b;
-}
-
-#idle_inhibitor {
-    background-color: #2d3436;
-}
-
-#idle_inhibitor.activated {
-    background-color: #ecf0f1;
-    color: #2d3436;
-}
-
-#mpd {
-    background-color: #66cc99;
-    color: #2a5c45;
-}
-
-#mpd.disconnected {
-    background-color: #f53c3c;
-}
-
-#mpd.stopped {
-    background-color: #90b1b1;
-}
-
-#mpd.paused {
-    background-color: #51a37a;
-}
-
-#language {
-    background: #00b093;
-    color: #740864;
-    padding: 0 5px;
-    margin: 0 5px;
-    min-width: 16px;
-}
-
-#keyboard-state {
-    background: #97e1ad;
-    color: #000000;
-    padding: 0 0px;
-    margin: 0 5px;
-    min-width: 16px;
-}
-
-#keyboard-state > label {
-    padding: 0 5px;
-}
-
-#keyboard-state > label.locked {
-    background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad {
-    background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad.empty {
-    background-color: transparent;
-}
-
+/* ── Privacy · Nothing OS 5.0 indicators ───────────────────── */
 #privacy {
+    background: transparent;
+    border: none;
     padding: 0;
+    margin: 0;
 }
 
 #privacy-item {
-    padding: 0 5px;
-    color: white;
+    background-color: #18181a;
+    border: 1px solid rgba(215, 25, 33, 0.55);
+    border-radius: 999px;
+    color: #d71921;
+    padding: 3px 8px;
+    margin-left: 6px;
+    min-width: 18px;
+    transition: color 160ms ease, border-color 160ms ease;
 }
 
-#privacy-item.screenshare {
-    background-color: #cf5700;
-}
-
-#privacy-item.audio-in {
-    background-color: #1ca000;
-}
-
-#privacy-item.audio-out {
-    background-color: #0069d4;
-}
-
+#privacy-item.screenshare,
+#privacy-item.audio-in,
+#privacy-item.audio-out,
 #privacy-item.location {
-    background-color: #00afff;
+    color: #d71921;
+    border-color: rgba(215, 25, 33, 0.55);
+}
+
+/* ── Tooltips · Lucent ─────────────────────────────────────── */
+tooltip {
+    background-color: rgba(20, 20, 20, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #ffffff;
+}
+
+tooltip label {
+    font-family: var(--font-sans);
+    padding: 6px 10px;
 }

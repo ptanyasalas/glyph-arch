@@ -1,0 +1,30 @@
+/* ─────────────────────────────────────────────────────────────
+   glyph-arch · Nothing OS 5.0 type system
+   ─────────────────────────────────────────────────────────────
+   Single source of truth for the four type slots. A future
+   settings panel can override each slot independently.
+
+   Bundled / OFL (assets/fonts/): Geist, Source Serif 4,
+   CommitMono Nerd Font. Official Nothing faces (NType82,
+   Lettera Mono LL) are fallbacks and must be installed by the
+   user, since they are not redistributable.
+   ───────────────────────────────────────────────────────────── */
+
+/* Defined on * rather than a root selector: GTK3 (Waybar)
+   rejects the root pseudo-class and can drop the rest of the
+   sheet. A universal rule parses everywhere, and the slots
+   inherit. */
+* {
+    /* UI · menus, status bar, general interface. Geist only. */
+    --font-sans: "Geist", sans-serif;
+
+    /* Editorial · quotes, notes and long-form text. */
+    --font-serif: "NType82 Regular", "NType82 Headline", "Source Serif 4", serif;
+
+    /* Large numeric widgets · clock, percentages, counters.
+       Falls back to the serif slot when no Mono Serif is present. */
+    --font-mono-serif: "NType82 Mono", var(--font-serif);
+
+    /* Technical · terminal, code, telemetry and Nerd Font glyphs. */
+    --font-mono: "Lettera Mono LL", "CommitMono Nerd Font", monospace;
+}
